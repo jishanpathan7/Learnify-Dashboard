@@ -1,4 +1,4 @@
-import { auth } from "@clerk/nextjs";
+import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 
 import { db } from "@/lib/db";
@@ -6,18 +6,20 @@ import { isCreator } from "@/lib/creator";
 
 export async function DELETE(
   req: Request,
-  { params }: { params: { courseId: string, attachmentId: string } }
+  { params }: { params: Promise<{ courseId: string, attachmentId: string }> }
 ) {
   try {
-    const { userId } = auth();
+    const { userId } = await auth();
 
     if (!userId || !isCreator(userId)) {
       return new NextResponse("Unauthorized", { status: 401 });
     }
 
+    const { courseId, attachmentId } = await params;
+
     const courseOwner = await db.course.findUnique({
       where: {
-        id: params.courseId,
+        id: courseId,
         userId: userId
       }
     });
@@ -28,8 +30,8 @@ export async function DELETE(
 
     const attachment = await db.attachment.delete({
       where: {
-        couserId: params.courseId,
-        id: params.attachmentId,
+        couserId: courseId,
+        id: attachmentId,
       }
     });
 

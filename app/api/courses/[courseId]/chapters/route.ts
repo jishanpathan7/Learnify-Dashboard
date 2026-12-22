@@ -1,4 +1,4 @@
-import { auth } from "@clerk/nextjs";
+import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 
 import { db } from "@/lib/db";
@@ -6,19 +6,21 @@ import { isCreator } from "@/lib/creator";
 
 export async function POST(
   req: Request,
-  { params }: { params: { courseId: string } }
+  { params }: { params: Promise<{ courseId: string }> }
 ) {
   try {
-    const { userId } = auth();
+    const { userId } = await auth();
     const { title } = await req.json();
 
     if (!userId || !isCreator(userId)) {
       return new NextResponse("Unauthorized", { status: 401 });
     }
 
+    const { courseId } = await params;
+
     const courseOwner = await db.course.findUnique({
       where: {
-        id: params.courseId,
+        id: courseId,
         userId: userId,
       },
     });
@@ -29,7 +31,7 @@ export async function POST(
 
     const lastChapter = await db.chapter.findFirst({
       where: {
-        courseId: params.courseId,
+        courseId: courseId,
       },
       orderBy: {
         position: "desc",
@@ -41,7 +43,7 @@ export async function POST(
     const chapter = await db.chapter.create({
       data: {
         title,
-        courseId: params.courseId,
+        courseId: courseId,
         position: newPosition,
       },
     });
