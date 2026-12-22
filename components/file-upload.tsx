@@ -17,7 +17,7 @@ export const FileUpload = ({
   return (
     <UploadDropzone
       endpoint={endpoint}
-      onClientUploadComplete={(res) => {
+      onClientUploadComplete={(res: { url: string }[] | undefined) => {
         onChange(res?.[0].url);
       }}
       onUploadError={(error: Error) => {

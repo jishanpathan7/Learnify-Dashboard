@@ -38,14 +38,14 @@ export const SidebarRoutes = () => {
   return (
     <div className="flex flex-col w-full">
       {routes.map((route) => (
-        <>
+        <div key={route.href}>
           <SidebarItem
             key={route.href}
             icon={route.icon}
             label={route.label}
             href={route.href}
           />
-        </>
+        </div>
       ))}
     </div>
   );

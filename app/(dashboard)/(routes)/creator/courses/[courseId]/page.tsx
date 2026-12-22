@@ -1,6 +1,6 @@
 import { IconBadge } from "@/components/icon-badge";
 import { db } from "@/lib/db";
-import { auth } from "@clerk/nextjs";
+import { auth } from "@clerk/nextjs/server";
 import {
   CircleDollarSign,
   File,
@@ -19,16 +19,18 @@ import { Banner } from "@/components/banner";
 import { Actions } from "./_components/actions";
 
 
-const CourseIdPage = async ({ params }: { params: { courseId: string } }) => {
-  const { userId } = auth();
+const CourseIdPage = async ({ params }: { params: Promise<{ courseId: string }> }) => {
+  const { userId } = await auth();
 
   if (!userId) {
     return redirect("/");
   }
 
+  const { courseId } = await params;
+
   const course = await db.course.findUnique({
     where: {
-      id: params.courseId,
+      id: courseId,
       userId,
     },
     include: {
@@ -85,7 +87,7 @@ const CourseIdPage = async ({ params }: { params: { courseId: string } }) => {
         </div>
         <Actions
             disabled={!isComplete}
-            courseId={params.courseId}
+            courseId={courseId}
             isPublished={course.isPublished}
           />
       </div>

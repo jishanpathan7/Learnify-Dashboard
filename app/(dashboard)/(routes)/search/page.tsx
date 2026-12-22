@@ -1,5 +1,6 @@
-import { auth } from "@clerk/nextjs";
+import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 
 import { db } from "@/lib/db";
 import { SearchInput } from "@/components/search-input";
@@ -18,7 +19,7 @@ interface SearchPageProps {
 const SearchPage = async ({
   searchParams
 }: SearchPageProps) => {
-  const { userId } = auth();
+  const { userId } = await auth();
 
   if (!userId) {
     return redirect("/");
@@ -38,7 +39,9 @@ const SearchPage = async ({
   return (
     <>
       <div className="px-6 pt-6 md:hidden md:mb-0 block">
-        <SearchInput />
+        <Suspense fallback={<div>Loading...</div>}>
+          <SearchInput />
+        </Suspense>
       </div>
       <div className="p-6 space-y-4">
         <Categories
