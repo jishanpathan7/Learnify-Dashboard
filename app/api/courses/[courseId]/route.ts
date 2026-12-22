@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 
 import { db } from "@/lib/db";
 import { isCreator } from "@/lib/creator";
+import { courseUpdateSchema } from "@/lib/validations";
 
 const { Video } = new Mux(
   process.env.MUX_TOKEN_ID!,
@@ -67,10 +68,14 @@ export async function PATCH(
   try {
     const { userId } = await auth();
     const { courseId } = await params;
-    const values = await req.json();
+    const values = courseUpdateSchema.safeParse(await req.json());
 
     if (!userId || !isCreator(userId)) {
       return new NextResponse("Unauthorized", { status: 401 });
+    }
+
+    if (!values.success) {
+      return new NextResponse("Invalid fields", { status: 400 });
     }
 
     const course = await db.course.update({
@@ -78,9 +83,7 @@ export async function PATCH(
         id: courseId,
         userId
       },
-      data: {
-        ...values,
-      }
+      data: values.data
     });
 
     return NextResponse.json(course);

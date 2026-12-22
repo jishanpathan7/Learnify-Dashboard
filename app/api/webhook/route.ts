@@ -31,8 +31,16 @@ export async function POST(req: Request) {
       return new NextResponse(`Webhook Error: Missing metadata`, { status: 400 });
     }
 
-    await db.purchase.create({
-      data: {
+    // Stripe can send the same event more than once.
+    await db.purchase.upsert({
+      where: {
+        userId_courseId: {
+          userId: userId,
+          courseId: courseId,
+        }
+      },
+      update: {},
+      create: {
         courseId: courseId,
         userId: userId,
       }

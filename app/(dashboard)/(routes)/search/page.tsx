@@ -10,11 +10,11 @@ import { CoursesList } from "@/components/courses-list";
 import { Categories } from "./_components/categories";
 
 interface SearchPageProps {
-  searchParams: {
-    title: string;
-    categoryId: string;
-  }
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
+
+const single = (value?: string | string[]) =>
+  typeof value === "string" ? value : undefined;
 
 const SearchPage = async ({
   searchParams
@@ -25,6 +25,8 @@ const SearchPage = async ({
     return redirect("/");
   }
 
+  const { title, categoryId } = await searchParams;
+
   const categories = await db.category.findMany({
     orderBy: {
       name: "asc"
@@ -33,7 +35,8 @@ const SearchPage = async ({
 
   const courses = await getCourses({
     userId,
-    ...searchParams,
+    title: single(title),
+    categoryId: single(categoryId),
   });
 
   return (

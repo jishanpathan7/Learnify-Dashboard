@@ -3,6 +3,7 @@ import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 
 import { db } from "@/lib/db";
+import { chapterUpdateSchema } from "@/lib/validations";
 
 const { Video } = new Mux(
   process.env.MUX_TOKEN_ID!,
@@ -98,7 +99,7 @@ export async function PATCH(
 ) {
   try {
     const { userId } = await auth();
-    const { isPublished, ...values } = await req.json();
+    const body = chapterUpdateSchema.safeParse(await req.json());
 
     if (!userId) {
       return new NextResponse("Unauthorized", { status: 401 });
@@ -117,14 +118,18 @@ export async function PATCH(
       return new NextResponse("Unauthorized", { status: 401 });
     }
 
+    if (!body.success) {
+      return new NextResponse("Invalid fields", { status: 400 });
+    }
+
+    const values = body.data;
+
     const chapter = await db.chapter.update({
       where: {
         id: chapterId,
         courseId: courseId,
       },
-      data: {
-        ...values,
-      }
+      data: values
     });
 
     if (values.videoUrl) {
