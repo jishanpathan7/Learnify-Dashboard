@@ -27,6 +27,9 @@ jobs:
       # Placeholder in Clerk's key format (base64 of "clerk.example.com$").
       # The build needs a well-formed key, but does not call Clerk.
       NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: pk_test_Y2xlcmsuZXhhbXBsZS5jb20k
+      # The Mux client is created on import and refuses to start without values.
+      MUX_TOKEN_ID: placeholder
+      MUX_TOKEN_SECRET: placeholder
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

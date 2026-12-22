@@ -20,6 +20,7 @@ export const Editor = ({
     <div className="bg-white">
       <ReactQuill
         theme="snow"
+        useSemanticHTML={false} // the default turns every space into &nbsp;
         value={value}
         onChange={onChange}
       />
