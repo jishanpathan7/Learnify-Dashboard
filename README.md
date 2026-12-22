@@ -63,18 +63,24 @@ NEXT_PUBLIC_CREATOR_ID_1=
 
 ### Setup Prisma
 
-Prisma reads `DATABASE_URL` from the shell or `.env`, not from `.env.local`.
+Prisma does not read `.env.local`, so these commands load it through Node. They act on the database that `DATABASE_URL` in `.env.local` points to.
 
-For a new, empty database:
+**For a new, empty database**, create the tables:
 
 ```shell
-pnpm prisma migrate deploy
+node --env-file=.env.local node_modules/prisma/build/index.js migrate deploy
 ```
 
-For a database that `prisma db push` already created, first record the initial migration as applied. This changes no tables:
+**For a database that `prisma db push` already created**, first check that it matches the code. This only reads:
 
 ```shell
-pnpm prisma migrate resolve --applied 0_init
+node --env-file=.env.local node_modules/prisma/build/index.js migrate diff --from-schema-datasource prisma/schema.prisma --to-schema-datamodel prisma/schema.prisma --exit-code
+```
+
+Only if it says "No difference detected", record the first migration as applied. This does not change your own tables:
+
+```shell
+node --env-file=.env.local node_modules/prisma/build/index.js migrate resolve --applied 0_init
 ```
 
 ### Start the app
